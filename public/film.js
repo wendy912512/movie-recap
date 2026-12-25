@@ -47,7 +47,7 @@ async function film(){
   win('B');C([750,470,1.24,2.4],[240,400,2.2,2.4]);for(let k=29;k<33;k++){await at(k);tap('B','#vn')}await at(33);
   text('再親手');await at(33.5);tap('B','#vx');await at(34);text('頒獎',1);tap('B','#show');tap('B','#vn');C([750,470,1.06,0],[240,400,1.95,0]);await at(35);
   win('B');C([750,490,1.22,.93],[240,405,2.12,.93]);await at(37);tap('B','#vn');C([750,500,1.32,1.8],[240,410,2.25,1.8]);await at(41);
-  $('w').style.opacity=0;$('en').style.display='block';await at(46)}
+  $('w').style.opacity=0;$('en').style.display='block';await at(44)}
 async function go(rec){$('ui').hidden=true;document.body.classList.add('go');$('cu').style.opacity=1;let ms,mr,ch=[];if(!ctx){ctx=new AudioContext();dest=ctx.createMediaStreamDestination();const s=ctx.createMediaElementSource(au);s.connect(ctx.destination);s.connect(dest)}ctx.resume();
   try{if(rec){ms=await navigator.mediaDevices.getDisplayMedia({video:{frameRate:{ideal:60},width:{ideal:3840},height:{ideal:2160},cursor:'never'},audio:false,preferCurrentTab:true,selfBrowserSurface:'include'});
       try{if(self.CropTarget)await ms.getVideoTracks()[0].cropTo(await CropTarget.fromElement($('fit')))}catch{}
