@@ -43,9 +43,12 @@ export default async (req) => {
       });
     }
     if (q) {
+      // 片名完全一樣的排前面，其中 2025 年以後的更前面
+      const same = (m) => (m.title === q || m.original_title === q ? 1 + ((m.release_date || '') >= '2025') : 0);
       const r = await tmdb('search/movie', { query: q, language: 'zh-TW', region: 'TW', include_adult: 'false' });
       return reply({
-        results: (r.results || []).filter((m) => m.poster_path).slice(0, 12)
+        results: (r.results || []).filter((m) => m.poster_path)
+          .sort((a, b) => same(b) - same(a)).slice(0, 12)
           .map((m) => ({ id: m.id, title: m.title, year: (m.release_date || '').slice(0, 4), poster: m.poster_path })),
       });
     }

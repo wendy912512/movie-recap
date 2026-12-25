@@ -107,7 +107,7 @@ const getD=()=>{const m=$('f-mon').value,d=$('f-day').value;if(!m)return{date:''
 function openFilm(id){
   edit=id||null;const f=data.films[id]||{};for(const k of F)$('f-'+k).value=f[k]??(k==='rating'?0:'');$('f-again').checked=!!f.again;ro();
   setD(f.date,f.mon);if(!id){const d=new Date();if(d.getFullYear()===2026)setD(mk(d.getMonth()+1,d.getDate()))}
-  $('fh').textContent=id?'編輯電影':'新增電影';$('fdel').hidden=!id;img=f.img||'';ask++;$('fp').hidden=true;$('fp').innerHTML='';pv();$('fd').showModal();
+  $('fh').textContent=id?'編輯電影':'新增電影';$('fdel').hidden=!id;img=f.img||'';ask++;auto={};$('fp').hidden=true;$('fp').innerHTML='';pv();$('fd').showModal();
 }
 $('ff').onsubmit=async v=>{v.preventDefault();const f={};for(const k of F)f[k]=$('f-'+k).value.trim();if(!f.title)return;Object.assign(f,getD());f.rating=+f.rating;f.mins=+f.mins||0;f.times=Math.max(1,Math.round(+f.times)||1);f.again=$('f-again').checked;if(img)f.img=img;const nw=!edit,id=edit||uid();$('fd').close();if(await put('films',id,f))toast(nw?`已加入《${f.title}》`:'已更新')};
 $('fdel').onclick=async()=>{const id=edit,f=data.films[id];$('fd').close();if(await put('films',id,null))toast(`已刪除《${f.title}》`,()=>put('films',id,f))};
@@ -143,11 +143,11 @@ function drawM(){
 async function api(p){const r=await fetch('/api/tmdb?'+new URLSearchParams(p));const j=await r.json().catch(()=>({}));if(!r.ok)throw Error(j.error||(r.status===429?'查得太快了，等一分鐘再試':'暫時連不上電影資料庫，稍後再試'));return j}
 const TM=p=>'https://image.tmdb.org/t/p/w342'+p,safe=p=>Store.IMG.test(p)&&p[0]==='/';
 const grid=(l,f)=>`<div class="fg">${l.filter(x=>safe(f(x).p)).map(x=>{const o=f(x);return`<button type="button" ${o.a}><img src="${e(TM(o.p))}" alt="${e(o.t||'封面')}" crossorigin="anonymous" loading="lazy">${o.t?`<span>${e(o.t)}</span>`:''}</button>`}).join('')}</div>`;
-let ask=0;
+let ask=0,auto={};
 $('ft').onclick=async()=>{const q=$('f-title').value.trim();if(!q)return toast('先填片名');const me=++ask;$('fp').hidden=false;$('fp').textContent='正在找封面';
   try{const {results:r=[]}=await api({q});if(me!==ask)return;if(!r.length){$('fp').textContent='找不到這部片，試試英文片名，或用自己的圖。';return}$('fp').innerHTML='<p class="hint">是哪一部？</p>'+grid(r,m=>({p:m.poster,t:m.title+(m.year?'，'+m.year:''),a:`data-mid="${+m.id}" data-p="${e(m.poster)}"`}))}catch(x){if(me===ask)$('fp').textContent=x.message}};
 $('fp').onclick=async v=>{const b=v.target.closest('button');if(!b)return;img=b.dataset.p;pv();$('fp').querySelectorAll('.on').forEach(y=>y.classList.remove('on'));b.classList.add('on');if(!b.dataset.mid)return;const me=++ask;
-  try{const d=await api({id:b.dataset.mid});if(me!==ask)return;if(!$('f-mins').value&&d.mins)$('f-mins').value=d.mins;if(!$('f-director').value)$('f-director').value=d.director||'';if(!$('f-genre').value)$('f-genre').value=d.genre||'';
+  try{const d=await api({id:b.dataset.mid});if(me!==ask)return;for(const k of['mins','director','genre']){const i=$('f-'+k);if(!i.value||i.value===auto[k]){i.value=d[k]||'';auto[k]=i.value}}
     $('fp').innerHTML=(d.posters||[]).length>1?'<p class="hint">已選好，也可以換一張</p>'+grid(d.posters,p=>({p,a:`data-p="${e(p)}" ${p===img?'class="on"':''}`})):''}catch(x){}};
 $('mauto').onclick=async()=>{const l=films().filter(f=>!f.img).sort(byDate);let ok=0,err='';$('mauto').disabled=true;
   for(const f of l){$('mauto').textContent=`正在配 ${ok+1}/${l.length}`;try{const {results:r=[]}=await api({q:f.title}),m=r.find(y=>y.title===f.title&&y.year>='2025')||r.find(y=>y.title===f.title)||r[0];if(!m||!safe(m.poster))continue;let d={};if(!f.mins||!f.director||!f.genre)d=await api({id:m.id}).catch(()=>({}));const o=data.films[f.id];if(!o)continue;if(await put('films',f.id,{...o,img:m.poster,mins:o.mins||d.mins||0,director:o.director||d.director||'',genre:o.genre||d.genre||''}))ok++}catch(x){err=x.message;break}}
