@@ -18,33 +18,36 @@ async function plan(raw){
   window.FILM={seed:{A:{films:{},awards:{}},B:{films:raw.films,awards:award}},tm:{results:res.slice(0,5),title:hero.title,mins:hero.mins||d.mins,director:hero.director||d.director,genre:hero.genre||d.genre,posters:ps}}}
 async function prep(){await Promise.all([frame('A'),frame('B')]);$('w').style.transition='none';cam(750,470,1,0);$('w').style.opacity=0;$('en').style.display='none';$('tx').innerHTML='';$('fl').style.display='none';$('st').style.background='#fff'}
 const doc=f=>$(f).contentDocument,el=(f,q)=>doc(f).querySelector(q);
-function cam(x,y,s,d=.95){$('w').style.transition=`transform ${d}s cubic-bezier(.65,0,.15,1),opacity .35s`;$('w').style.transform=`translate(${SW/2-x*s}px,${SH/2-y*s}px) scale(${s})`}
+function cam(x,y,s,d=.42){$('w').style.transition=`transform ${d}s cubic-bezier(.2,.9,.15,1)`;$('w').style.transform=`translate(${SW/2-x*s}px,${SH/2-y*s}px) scale(${s})`}
 const ctr=(f,q)=>{const r=(typeof q==='string'?el(f,q):q).getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2+BH]};
 const cur=(x,y)=>$('cu').style.transform=`translate(${x-5}px,${y-3}px)`;
 const to=(f,q)=>cur(...ctr(f,q));
 function tap(f,q){const c=$('cu').firstElementChild;c.style.scale=.82;setTimeout(()=>c.style.scale=1,110);const n=typeof q==='string'?el(f,q):q;n.click()}
-function say(t){$('tx').innerHTML=t.split('|').map((x,i)=>`<div><span style="animation-delay:${i*.09}s">${x}</span></div>`).join('')}
-function text(t){$('w').style.opacity=0;$('st').style.background='#fff';say(t)}
+function say(t,dark){$('st').style.background=dark?'#0d0d0d':'#fff';const x=$('tx'),n=[...t].length;x.style.color=dark?'#fff':'#151515';x.style.fontSize=Math.min(ST?250:300,(ST?960:1700)/n)+'px';x.innerHTML=`<div>${t}</div>`}
+function text(t,dark){$('w').style.opacity=0;say(t,dark)}
 function win(f){$('tx').innerHTML='';$('st').style.background='#f0f0ed';for(const k of'AB')$(k).style.visibility=k===f?'visible':'hidden';$('w').style.opacity=1}
 function clock(){const me=++run,t0=performance.now();au.currentTime=0;au.play().catch(()=>{});return async s=>{const d=t0+s*1000-performance.now();if(d>0)await zz(d);if(me!==run)throw 0}}
+// 128 BPM，at() 的單位是拍
 async function film(){
-  const at=clock();
-  say('這一年，');await at(.6);say('這一年，|你看了哪些電影？');await at(1.8);
-  $('tx').innerHTML='';$('fl').style.display='block';const P=X.flash;for(let i=0;i<16;i++){$('fl').src=big(P[i]);await at(1.8+(i+1)*.15)}
-  $('fl').style.display='none';text('打片名，');await at(4.5);say('打片名，|封面就來了。');cam(...(ST?[240,440,1.85,0]:[750,560,.94,0]));cur(...(ST?[330,560]:[1100,700]));await at(5.4);
-  win('A');cam(...(ST?[240,400,1.95]:[750,470,1]));to('A','#add');await at(6);tap('A','#add');const x=doc('A'),ti=x.getElementById('f-title');x.getElementById('f-mon').value=X.hero.date?+X.hero.date.slice(5,7):'';x.getElementById('f-day').value='';x.getElementById('f-times').value=X.hero.times;x.activeElement?.blur();
-  const [dx]=ctr('A','#fd');cam(...(ST?[240,330,2.2]:[dx,330,1.5]));to('A','#f-title');await at(6.6);const nm=X.hero.title,cs=[...nm];for(let i=0;i<cs.length;i++){ti.value=cs.slice(0,i+1).join('');await at(6.6+.36*(i+1)/cs.length)}await at(7);to('A','#ft');await at(7.5);tap('A','#ft');await at(8);
-  let b=el('A','#fp button');if(b)to('A',b);await at(8.5);b=el('A','#fp button');if(b)tap('A',b);await at(9.1);b=x.querySelectorAll('#fp button')[2];if(b){to('A',b);}await at(10);el('A','#fd').scrollTop=9999;cam(...(ST?[240,470,2.15,.7]:[dx,600,1.35,.7]));to('A','#fsave');await at(10.5);to('A','#fsave');await at(10.65);tap('A','#fsave');cam(...(ST?[240,390,2,.8]:[750,420,1.05,.8]));await at(11.7);
-  text('一整年，');await at(12);say('一整年，|排在一起。');cam(...(ST?[240,370,2.15,0]:[750,400,1.25,0]));const S=[...doc('B').querySelectorAll('#spec [data-s]')];cur(...(ST?[60,330]:[60,360]));await at(12.9);
-  win('B');cam(...(ST?[240,395,2,3.8]:[750,390,1.18,3.8]));const sp=el('B','#spec'),ov=i=>{const n=S[i],r=ctr('B',n);
-    if(ST){const half=()=>(sp.clientWidth-n.offsetWidth)/2,go=()=>sp.scrollTo({left:Math.max(0,n.offsetLeft-half()),behavior:'smooth'});n.dispatchEvent(new PointerEvent('pointerover',{bubbles:true,pointerType:'mouse'}));setTimeout(go,60);setTimeout(()=>{go();const x=n.offsetLeft-Math.min(Math.max(0,n.offsetLeft-half()),sp.scrollWidth-sp.clientWidth)+n.offsetWidth/2;cur(x,r[1])},330)}
-    else{cur(r[0],370);n.dispatchEvent(new PointerEvent('pointerover',{bubbles:true,pointerType:'mouse'}))}};
-  for(let k=0;k<7;k++){await at(13.2+k*.6);const i=Math.min(S.length-1,Math.max(k&&S.length>1?1:0,Math.round((k+.5)*(S.length-1)/6.5)));ov(i)}await at(17.4);
-  text('做成回顧。');cam(...(ST?[240,410,1.9,0]:[750,492,1.02,0]));await at(18);
-  win('B');tap('B','#play');cur(1010,560);$('cu').style.opacity=0;cam(...(ST?[240,400,2.05,3.4]:[750,470,1.16,3.4]));for(const t of[18.6,19.2,19.8]){await at(t);tap('B','#vn')}await at(20.4-.0);
-  text('再親手頒獎。');setTimeout(()=>tap('B','#vx'),420);await at(21.3);
-  tap('B','#show');tap('B','#vn');win('B');cam(...(ST?[240,400,1.95,1.2]:[750,470,1.1,1.2]));await at(21.6);cam(...(ST?[240,410,2.1,2]:[750,500,1.2,2]));tap('B','#vn');await at(23.7);
-  $('w').style.opacity=0;$('en').style.display='block';await at(28.6)}
+  const tick=clock(),at=b=>tick(b*60/128),C=(...a)=>cam(...(ST?a[1]:a[0]));
+  say('這一年');await at(1);say('你看了',1);await at(2);say('哪些');await at(3);say('電影？',1);await at(4);
+  $('tx').innerHTML='';$('st').style.background='#fff';const fl=$('fl');fl.style.display='block';for(let i=0;i<12;i++){fl.src=big(X.flash[i]);fl.style.transform=`scale(${[1,1.16,.9][i%3]})`;await at(4+(i+1)/3)}
+  fl.style.display='none';say('打片名');await at(9);text('封面就來了',1);C([750,470,1,0],[240,400,1.95,0]);to('A','#add');await at(10);
+  win('A');await at(10.5);tap('A','#add');const x=doc('A'),ti=x.getElementById('f-title');x.getElementById('f-mon').value=X.hero.date?+X.hero.date.slice(5,7):'';x.getElementById('f-day').value='';x.getElementById('f-times').value=X.hero.times;x.activeElement?.blur();
+  const [dx]=ctr('A','#fd');C([dx,330,1.55],[240,330,2.2]);to('A','#f-title');await at(11);
+  const cs=[...X.hero.title];for(let i=0;i<cs.length;i++){ti.value=cs.slice(0,i+1).join('');await at(11+(i+1)/cs.length)}
+  to('A','#ft');await at(12.5);tap('A','#ft');await at(13.2);let b=el('A','#fp button');if(b)to('A',b);await at(14);b=el('A','#fp button');if(b)tap('A',b);await at(15);
+  el('A','#fd').scrollTop=9999;C([dx,600,1.4],[240,470,2.15]);to('A','#fsave');await at(15.4);to('A','#fsave');await at(16);tap('A','#fsave');C([750,390,1.15],[240,380,2.05]);await at(17);
+  text('一整年');await at(18);text('排在一起',1);C([750,390,1.2,0],[240,385,2.1,0]);
+  const sp=el('B','#spec'),S=[...sp.querySelectorAll('[data-s]')],ov=i=>{const n=S[i];n.dispatchEvent(new PointerEvent('pointerover',{bubbles:true,pointerType:'mouse'}));setTimeout(()=>{const r=n.getBoundingClientRect();cur(Math.min(r.left+r.width/2,(ST?480:1500)-20),r.top+r.height/2+BH)},90)};
+  sp.style.scrollBehavior='auto';sp.scrollLeft=0;ov(0);await at(19);win('B');C([750,390,1.32,3.4],[240,385,2.3,3.4]);
+  const k0=performance.now(),me=run,T=7*60/128*1000,glide=()=>{const q=Math.min(1,(performance.now()-k0)/T);sp.scrollLeft=(sp.scrollWidth-sp.clientWidth)*q;if(q<1&&me===run)requestAnimationFrame(glide)};glide();
+  const m=Math.min(14,S.length);for(let k=0;k<m;k++){ov(Math.round(k*(S.length-1)/Math.max(1,m-1)));await at(19+(k+1)*7/m)}
+  text('做成');await at(27);text('回顧',1);tap('B','#play');$('cu').style.opacity=0;C([750,470,1.12,0],[240,400,2.05,0]);await at(28);
+  win('B');C([750,470,1.24,2.4],[240,400,2.2,2.4]);for(let k=29;k<33;k++){await at(k);tap('B','#vn')}await at(33);
+  text('再親手');await at(33.5);tap('B','#vx');await at(34);text('頒獎',1);tap('B','#show');tap('B','#vn');C([750,470,1.06,0],[240,400,1.95,0]);await at(35);
+  win('B');C([750,490,1.22,.93],[240,405,2.12,.93]);await at(37);tap('B','#vn');C([750,500,1.32,1.8],[240,410,2.25,1.8]);await at(41);
+  $('w').style.opacity=0;$('en').style.display='block';await at(46)}
 async function go(rec){$('ui').hidden=true;document.body.classList.add('go');$('cu').style.opacity=1;let ms,mr,ch=[];if(!ctx){ctx=new AudioContext();dest=ctx.createMediaStreamDestination();const s=ctx.createMediaElementSource(au);s.connect(ctx.destination);s.connect(dest)}ctx.resume();
   try{if(rec){ms=await navigator.mediaDevices.getDisplayMedia({video:{frameRate:{ideal:60},width:{ideal:3840},height:{ideal:2160},cursor:'never'},audio:false,preferCurrentTab:true,selfBrowserSurface:'include'});
       try{if(self.CropTarget)await ms.getVideoTracks()[0].cropTo(await CropTarget.fromElement($('fit')))}catch{}
